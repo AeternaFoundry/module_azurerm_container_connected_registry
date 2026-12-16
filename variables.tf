@@ -62,6 +62,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.container_connected_registries : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.container_registry_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.container_connected_registries : (
+        v.parent_registry_id == null || ((can(regex("^(/[^/]+/[^/]+)+$", v.parent_registry_id))) || (can(regex("^(/[^/]+/[^/]+)+$", v.parent_registry_id))))
+      )
+    ])
+    error_message = "any of: must be a valid Azure resource ID; must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.container_connected_registries : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.sync_token_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.container_connected_registries : (
         v.sync_schedule == null || (length(v.sync_schedule) > 0)
       )
     ])
@@ -73,7 +97,7 @@ EOT
         v.mode == null || (contains(["Mirror", "ReadOnly", "ReadWrite", "Registry"], v.mode))
       )
     ])
-    error_message = "must be one of: Mirror, ReadOnly, ReadWrite, Registry"
+    error_message = "must be one of: \"Mirror\", \"ReadOnly\", \"ReadWrite\", \"Registry\""
   }
   validation {
     condition = alltrue([
@@ -105,7 +129,15 @@ EOT
         v.notification == null || alltrue([for item in v.notification : (contains(["push", "delete", "*"], item.action))])
       )
     ])
-    error_message = "must be one of: push, delete, *"
+    error_message = "must be one of: \"push\", \"delete\", \"*\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.container_connected_registries : (
+        v.client_token_ids == null || (alltrue([for x in v.client_token_ids : can(regex("^(/[^/]+/[^/]+)+$", x))]))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -113,8 +145,8 @@ EOT
         v.log_level == null || (contains(["Debug", "Error", "Information", "None", "Warning"], v.log_level))
       )
     ])
-    error_message = "must be one of: Debug, Error, Information, None, Warning"
+    error_message = "must be one of: \"Debug\", \"Error\", \"Information\", \"None\", \"Warning\""
   }
-  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
